@@ -1,0 +1,77 @@
+package com.student_management.demo.controllers;
+
+import com.student_management.demo.DTOs.CourseDetails;
+import com.student_management.demo.DTOs.CreateInstructorRequest;
+import com.student_management.demo.DTOs.InstructorDetails;
+import com.student_management.demo.exceptions.EmailNotUniqueException;
+import com.student_management.demo.exceptions.InstructorNotExistException;
+import com.student_management.demo.services.CourseService;
+import com.student_management.demo.services.InstructorService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/instructors")
+public class InstructorController {
+
+    @Autowired
+    private InstructorService instructorService;
+
+    @Autowired
+    private CourseService courseService;
+
+    @GetMapping
+    public ResponseEntity<Page<InstructorDetails>> get(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return ResponseEntity.ok().body(
+                instructorService.findAll(page, size)
+        );
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<InstructorDetails> getById(@PathVariable Long id)
+    {
+        InstructorDetails instructorDetails = instructorService.findById(id);
+
+        if (instructorDetails == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok().body(
+                instructorDetails
+        );
+    }
+
+    @PostMapping
+    public ResponseEntity<InstructorDetails> create(@RequestBody CreateInstructorRequest createInstructorRequest)
+    {
+        try {
+            InstructorDetails instructorDetails = instructorService.create(createInstructorRequest);
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(
+                    instructorDetails
+            );
+        }catch (EmailNotUniqueException e){
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+    }
+
+    @GetMapping("{id}/courses")
+    public ResponseEntity<List<CourseDetails>> getCourses(@PathVariable Long id)
+    {
+        try {
+            return ResponseEntity.ok().body(
+                courseService.findForInstructor(id)
+            );
+        }catch (InstructorNotExistException e){
+            return ResponseEntity.notFound().build();
+        }
+    }
+}
