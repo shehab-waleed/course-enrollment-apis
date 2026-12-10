@@ -1,0 +1,20 @@
+.git
+.gitignore
+.idea
+.vscode
+*.iml
+.DS_Store
+
+target
+postman
+
+CODE_REVIEW.md
+Learning Docs
+README.md
+HELP.md
+*.pdf
+
+docker-compose.yml
+docker-compose.*.yml
+.env
+*.log
