@@ -1,7 +1,8 @@
 package com.student_management.demo.DTOs;
 
-
-public record CreateStudentRequest(
+public record RegisterUserRequest(
+        String username,
+        String password,
         String fullName,
         String email
 ) {

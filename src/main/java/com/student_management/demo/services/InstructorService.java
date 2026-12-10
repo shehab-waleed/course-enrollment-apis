@@ -3,21 +3,21 @@ package com.student_management.demo.services;
 import com.student_management.demo.DTOs.CreateInstructorRequest;
 import com.student_management.demo.DTOs.InstructorDetails;
 import com.student_management.demo.entities.Instructor;
-import com.student_management.demo.exceptions.EmailNotUniqueException;
+import com.student_management.demo.exceptions.EmailOrUsernameIsNotUnique;
 import com.student_management.demo.repositories.InstructorRepository;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 @Service
+@RequiredArgsConstructor
 public class InstructorService {
-    @Autowired
-    private InstructorRepository instructorRepository;
-
+    private final InstructorRepository instructorRepository;
 
     public Page<InstructorDetails> findAll(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
@@ -34,11 +34,11 @@ public class InstructorService {
         return InstructorDetails.of(instructor);
     }
 
-    public InstructorDetails create(CreateInstructorRequest createInstructorRequest) throws EmailNotUniqueException {
+    public InstructorDetails create(CreateInstructorRequest createInstructorRequest) throws EmailOrUsernameIsNotUnique {
 
         if (instructorRepository.existsByEmailIgnoreCase(createInstructorRequest.email()))
         {
-            throw new EmailNotUniqueException();
+            throw new EmailOrUsernameIsNotUnique();
         }
 
         Instructor instructor = Instructor.builder()

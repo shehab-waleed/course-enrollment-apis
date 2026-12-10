@@ -13,6 +13,7 @@ import com.student_management.demo.repositories.CourseRepository;
 import com.student_management.demo.repositories.EnrollmentRepository;
 import com.student_management.demo.repositories.InstructorRepository;
 import com.student_management.demo.repositories.specifications.CourseSpecification;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,15 +23,12 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class CourseService {
-    @Autowired
-    private CourseRepository courseRepository;
-    @Autowired
-    private InstructorRepository instructorRepository;
-    @Autowired
-    private InstructorService instructorService;
-    @Autowired
-    private EnrollmentRepository enrollmentRepository;
+    private final CourseRepository courseRepository;
+    private final InstructorRepository instructorRepository;
+    private final InstructorService instructorService;
+    private final EnrollmentRepository enrollmentRepository;
 
     public Page<CourseDetails> findAll(Pageable pageable, CourseFilters courseFilters) {
         Specification<Course> spec = Specification

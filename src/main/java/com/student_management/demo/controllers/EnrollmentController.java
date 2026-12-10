@@ -4,6 +4,7 @@ import com.student_management.demo.DTOs.CreateEnrollmentRequest;
 import com.student_management.demo.DTOs.EnrollmentDetails;
 import com.student_management.demo.exceptions.*;
 import com.student_management.demo.services.EnrollmentService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,20 +12,20 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api")
+@RequiredArgsConstructor
 public class EnrollmentController {
-    @Autowired
-    private EnrollmentService enrollmentService;
+    private final EnrollmentService enrollmentService;
 
     @PostMapping("/courses/{courseId}/enrollments")
     public ResponseEntity<EnrollmentDetails> enroll(
             @PathVariable Long courseId,
             @RequestBody CreateEnrollmentRequest createEnrollmentRequest
-    ) throws CourseCapacityReachedException, CourseNotFoundException, StudentNotFoundException {
+    ) throws CourseCapacityReachedException, CourseNotFoundException, UserNotFoundException {
         try {
             return ResponseEntity.status(HttpStatus.CREATED).body(
                     enrollmentService.enroll(courseId, createEnrollmentRequest)
             );
-        }catch(StudentNotFoundException | CourseNotFoundException ex) {
+        }catch(UserNotFoundException | CourseNotFoundException ex) {
             return ResponseEntity.notFound().build();
         }
         catch (CourseCapacityReachedException | CourseCannotBeEnrolled ex)

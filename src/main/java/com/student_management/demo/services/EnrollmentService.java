@@ -4,39 +4,36 @@ import com.student_management.demo.DTOs.CreateEnrollmentRequest;
 import com.student_management.demo.DTOs.EnrollmentDetails;
 import com.student_management.demo.entities.Course;
 import com.student_management.demo.entities.Enrollment;
-import com.student_management.demo.entities.Student;
+import com.student_management.demo.entities.User;
 import com.student_management.demo.enums.EnrollmentStatus;
+import com.student_management.demo.enums.Role;
 import com.student_management.demo.exceptions.*;
 import com.student_management.demo.repositories.CourseRepository;
 import com.student_management.demo.repositories.EnrollmentRepository;
-import com.student_management.demo.repositories.StudentRepository;
+import com.student_management.demo.repositories.UserRepository;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class EnrollmentService {
-    @Autowired
-    private EnrollmentRepository enrollmentRepository;
-
-    @Autowired
-    private CourseRepository courseRepository;
-
-    @Autowired
-    private StudentRepository studentRepository;
+    private final EnrollmentRepository enrollmentRepository;
+    private final CourseRepository courseRepository;
+    private final UserRepository userRepository;
 
     @Transactional
-    public EnrollmentDetails enroll(Long courseId, CreateEnrollmentRequest createEnrollmentRequest) throws CourseNotFoundException, StudentNotFoundException, CourseCapacityReachedException, CourseCannotBeEnrolled {
+    public EnrollmentDetails enroll(Long courseId, CreateEnrollmentRequest createEnrollmentRequest) throws CourseNotFoundException, UserNotFoundException, CourseCapacityReachedException, CourseCannotBeEnrolled {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new CourseNotFoundException());
 
-        Student student = studentRepository.findById(createEnrollmentRequest.studentId())
-                .orElseThrow(() -> new StudentNotFoundException());
+        User user = userRepository.findByIdAndRole(createEnrollmentRequest.userId(), Role.STUDENT)
+                .orElseThrow(() -> new UserNotFoundException());
 
-        if (enrollmentRepository.existsByStudentIdAndCourseIdAndStatus(student.getId(), courseId, EnrollmentStatus.ACTIVE)) {
+        if (enrollmentRepository.existsByUserIdAndCourseIdAndStatus(user.getId(), courseId, EnrollmentStatus.ACTIVE)) {
             throw new CourseCannotBeEnrolled();
         }
 
@@ -52,7 +49,7 @@ public class EnrollmentService {
 
         Enrollment enrollment = new Enrollment();
         enrollment.setCourse(course);
-        enrollment.setStudent(student);
+        enrollment.setUser(user);
         enrollment.setStatus(EnrollmentStatus.ACTIVE);
         enrollment.setEnrolledAt(LocalDateTime.now());
         enrollmentRepository.save(enrollment);
@@ -77,11 +74,11 @@ public class EnrollmentService {
         return EnrollmentDetails.of(enrollment);
     }
 
-    public List<EnrollmentDetails> findAllForStudent(Long id) throws StudentNotFoundException {
-        Student stuednt = studentRepository.findById(id)
-                .orElseThrow(() -> new StudentNotFoundException());
+    public List<EnrollmentDetails> findAllForUser(Long id) throws UserNotFoundException {
+        User user = userRepository.findByIdAndRole(id, Role.STUDENT)
+                .orElseThrow(() -> new UserNotFoundException());
 
-        return enrollmentRepository.findAllByStudentIdAndStatus(stuednt.getId(), EnrollmentStatus.ACTIVE)
+        return enrollmentRepository.findAllByUserIdAndStatus(user.getId(), EnrollmentStatus.ACTIVE)
                 .stream()
                 .map(EnrollmentDetails::of)
                 .toList();

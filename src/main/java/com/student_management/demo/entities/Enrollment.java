@@ -26,7 +26,7 @@ public class Enrollment {
     private LocalDateTime cancelledAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    private Student student;
+    private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
     private Course course;

@@ -3,10 +3,13 @@ package com.student_management.demo.controllers;
 import com.student_management.demo.DTOs.CourseDetails;
 import com.student_management.demo.DTOs.CreateInstructorRequest;
 import com.student_management.demo.DTOs.InstructorDetails;
-import com.student_management.demo.exceptions.EmailNotUniqueException;
+import com.student_management.demo.exceptions.EmailOrUsernameIsNotUnique;
 import com.student_management.demo.exceptions.InstructorNotExistException;
 import com.student_management.demo.services.CourseService;
 import com.student_management.demo.services.InstructorService;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -17,13 +20,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/instructors")
+@RequiredArgsConstructor
 public class InstructorController {
-
-    @Autowired
-    private InstructorService instructorService;
-
-    @Autowired
-    private CourseService courseService;
+    private final InstructorService instructorService;
+    private final CourseService courseService;
 
     @GetMapping
     public ResponseEntity<Page<InstructorDetails>> get(
@@ -58,7 +58,7 @@ public class InstructorController {
             return ResponseEntity.status(HttpStatus.CREATED).body(
                     instructorDetails
             );
-        }catch (EmailNotUniqueException e){
+        }catch (EmailOrUsernameIsNotUnique e){
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
     }

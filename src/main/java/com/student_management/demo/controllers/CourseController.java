@@ -6,24 +6,23 @@ import com.student_management.demo.exceptions.*;
 import com.student_management.demo.exceptions.CourseAlreadyExistsException;
 import com.student_management.demo.services.CourseService;
 import com.student_management.demo.services.EnrollmentService;
-import com.student_management.demo.services.StudentService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/courses")
+@RequiredArgsConstructor
 public class CourseController {
-    @Autowired
-    private CourseService courseService;
-
-    @Autowired
-    private EnrollmentService enrollmentService;
+    private final CourseService courseService;
+    private final EnrollmentService enrollmentService;
 
     @GetMapping
     public ResponseEntity<Page<CourseDetails>> findAll(
