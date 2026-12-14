@@ -71,6 +71,7 @@ public class EnrollmentService {
         return EnrollmentDetails.of(enrollment);
     }
 
+    @Transactional(readOnly = true)
     public List<EnrollmentDetails> findAllForUser(Long id) {
         User user = userRepository.findByIdAndRole(id, Role.STUDENT)
                 .orElseThrow(() -> new UserNotFoundException());
@@ -81,6 +82,7 @@ public class EnrollmentService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
     public List<EnrollmentDetails> findAllForCourse(Long id) {
         Course course = courseRepository.findById(id)
                 .orElseThrow(() -> new CourseNotFoundException());

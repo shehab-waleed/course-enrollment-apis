@@ -18,6 +18,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -30,6 +31,7 @@ public class CourseService {
     private final InstructorRepository instructorRepository;
     private final EnrollmentRepository enrollmentRepository;
 
+    @Transactional(readOnly = true)
     public Page<CourseDetails> findAll(Pageable pageable, CourseFilters courseFilters) {
         Specification<Course> spec = Specification
                 .where(CourseSpecification.hasTitle(courseFilters.keyword()))
@@ -41,6 +43,7 @@ public class CourseService {
         return courses.map(CourseDetails::of);
     }
 
+    @Transactional
     public CourseDetails create(CreateCourseRequest createCourseRequest) {
         Instructor instructor = instructorRepository.findById(createCourseRequest.instructorId())
                 .orElseThrow(InstructorNotExistException::new);
@@ -69,6 +72,7 @@ public class CourseService {
         return CourseDetails.of(course);
     }
 
+    @Transactional(readOnly = true)
     public List<CourseDetails> findForInstructor(Long id) {
         instructorRepository.findById(id)
                 .orElseThrow(InstructorNotExistException::new);
@@ -79,12 +83,14 @@ public class CourseService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
     public CourseDetails findById(Long id) {
         return CourseDetails.of(
                 courseRepository.findById(id).orElse(null)
         );
     }
 
+    @Transactional
     public CourseDetails update(Long courseId, UpdateCourseRequest updateCourseRequest) {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(CourseNotFoundException::new);
@@ -118,6 +124,7 @@ public class CourseService {
         return CourseDetails.of(course);
     }
 
+    @Transactional
     public CourseDetails publish(Long id) {
         Course course = courseRepository.findById(id)
                 .orElseThrow(CourseNotFoundException::new);
@@ -134,6 +141,7 @@ public class CourseService {
         return CourseDetails.of(course);
     }
 
+    @Transactional
     public CourseDetails archive(Long id) {
         Course course = courseRepository.findById(id)
                 .orElseThrow(CourseNotFoundException::new);

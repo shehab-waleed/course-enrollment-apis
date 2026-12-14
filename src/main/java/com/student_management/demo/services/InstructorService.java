@@ -10,12 +10,14 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
 public class InstructorService {
     private final InstructorRepository instructorRepository;
 
+    @Transactional(readOnly = true)
     public Page<InstructorDetails> findAll(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
 
@@ -23,12 +25,14 @@ public class InstructorService {
                 .map(InstructorDetails::of);
     }
 
+    @Transactional(readOnly = true)
     public InstructorDetails findById(Long id) {
         Instructor instructor = instructorRepository.findById(id).orElse(null);
 
         return InstructorDetails.of(instructor);
     }
 
+    @Transactional
     public InstructorDetails create(CreateInstructorRequest createInstructorRequest) {
 
         if (instructorRepository.existsByEmailIgnoreCase(createInstructorRequest.email()))
