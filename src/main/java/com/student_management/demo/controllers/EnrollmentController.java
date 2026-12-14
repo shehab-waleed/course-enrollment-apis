@@ -7,6 +7,7 @@ import com.student_management.demo.services.EnrollmentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -18,6 +19,7 @@ public class EnrollmentController {
     private final EnrollmentService enrollmentService;
 
     @PostMapping("/courses/{courseId}/enrollments")
+    @PreAuthorize("hasRole('STUDENT')")
     public ResponseEntity<EnrollmentDetails> enroll(
             @PathVariable Long courseId,
             @RequestBody CreateEnrollmentRequest createEnrollmentRequest
@@ -37,6 +39,7 @@ public class EnrollmentController {
     }
 
     @DeleteMapping("/enrollments/{id}")
+    @PreAuthorize("hasRole('STUDENT') or hasRole('ADMIN')")
     public ResponseEntity<EnrollmentDetails> delete(@PathVariable Long id)
     {
         try{

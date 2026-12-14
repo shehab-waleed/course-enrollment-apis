@@ -9,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -44,6 +45,7 @@ public class CourseController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CourseDetails> create(@RequestBody CreateCourseRequest createCourseRequest)
     {
         try{
@@ -58,6 +60,7 @@ public class CourseController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CourseDetails> update(@PathVariable Long id, @RequestBody UpdateCourseRequest updateCourseRequest) {
         try{
             return ResponseEntity.ok().body(
@@ -72,6 +75,7 @@ public class CourseController {
     }
 
     @PatchMapping("/{id}/publish")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CourseDetails> publish(@PathVariable Long id) {
         try{
             return ResponseEntity.ok().body(
@@ -85,6 +89,7 @@ public class CourseController {
     }
 
     @PatchMapping("/{id}/archive")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CourseDetails> archive(@PathVariable Long id) {
         try{
             return ResponseEntity.ok().body(
@@ -98,6 +103,7 @@ public class CourseController {
     }
 
     @GetMapping("/{id}/enrollments")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<EnrollmentDetails>> findEnrollments(@PathVariable Long id) {
         try {
             return ResponseEntity.ok().body(
