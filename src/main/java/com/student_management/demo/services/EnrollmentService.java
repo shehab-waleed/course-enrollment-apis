@@ -1,6 +1,5 @@
 package com.student_management.demo.services;
 
-import com.student_management.demo.DTOs.CreateEnrollmentRequest;
 import com.student_management.demo.DTOs.EnrollmentDetails;
 import com.student_management.demo.entities.Course;
 import com.student_management.demo.entities.Enrollment;
@@ -26,11 +25,11 @@ public class EnrollmentService {
     private final UserRepository userRepository;
 
     @Transactional
-    public EnrollmentDetails enroll(Long courseId, CreateEnrollmentRequest createEnrollmentRequest) throws CourseNotFoundException, UserNotFoundException, CourseCapacityReachedException, CourseCannotBeEnrolled {
+    public EnrollmentDetails enroll(Long courseId, Long userId) throws CourseNotFoundException, UserNotFoundException, CourseCapacityReachedException, CourseCannotBeEnrolled {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new CourseNotFoundException());
 
-        User user = userRepository.findByIdAndRole(createEnrollmentRequest.userId(), Role.STUDENT)
+        User user = userRepository.findByIdAndRole(userId, Role.STUDENT)
                 .orElseThrow(() -> new UserNotFoundException());
 
         if (enrollmentRepository.existsByUserIdAndCourseIdAndStatus(user.getId(), courseId, EnrollmentStatus.ACTIVE)) {
@@ -58,9 +57,13 @@ public class EnrollmentService {
     }
 
     @Transactional
-    public EnrollmentDetails cancel(Long id) throws EnrollmentNotFoundException {
+    public EnrollmentDetails cancel(Long id, Long requesterId, Role requesterRole) throws EnrollmentNotFoundException {
         Enrollment enrollment = enrollmentRepository.findById(id)
                 .orElseThrow(() -> new EnrollmentNotFoundException());
+
+        if (requesterRole != Role.ADMIN && !enrollment.getUser().getId().equals(requesterId)) {
+            throw new EnrollmentNotFoundException();
+        }
 
         enrollment.setStatus(EnrollmentStatus.CANCELLED);
         enrollment.setCancelledAt(LocalDateTime.now());
