@@ -1,6 +1,7 @@
 package com.student_management.demo.exceptions;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -56,6 +57,11 @@ public class GlobalExceptionHandler {
     })
     public ProblemDetail handleInvalidCourseState(ApiException exception) {
         return problem(HttpStatus.BAD_REQUEST, exception.getMessage());
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException exception) {
+        return problem(HttpStatus.CONFLICT, "A resource with the same unique value already exists");
     }
 
     @ExceptionHandler(ApiException.class)

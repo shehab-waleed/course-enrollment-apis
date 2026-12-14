@@ -15,7 +15,7 @@ public class Instructor {
     private Long id;
     private String fullName;
 
-    @Column(unique = true)
+    @Column(nullable = false, unique = true)
     private String email;
 
     private String bio;

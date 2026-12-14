@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -31,9 +32,11 @@ public class AuthService {
 
     @Transactional
     public UserDetails register(RegisterUserRequest registerUserRequest) {
+        String email = registerUserRequest.email().toLowerCase(Locale.ROOT);
+        String username = registerUserRequest.username().toLowerCase(Locale.ROOT);
 
-        if (userRepository.existsByEmailIgnoreCase(registerUserRequest.email())
-            || userRepository.existsByUsernameIgnoreCase(registerUserRequest.username())
+        if (userRepository.existsByEmailIgnoreCase(email)
+            || userRepository.existsByUsernameIgnoreCase(username)
         )
         {
             throw new EmailOrUsernameIsNotUnique();
@@ -41,14 +44,14 @@ public class AuthService {
 
         User user = User.builder()
                 .fullName(registerUserRequest.fullName())
-                .email(registerUserRequest.email())
-                .username(registerUserRequest.username())
+                .email(email)
+                .username(username)
                 .createdAt(LocalDateTime.now())
                 .password(bCryptPasswordEncoder.encode(registerUserRequest.password()))
                 .role(Role.STUDENT)
                 .build();
 
-        userRepository.save(user);
+        userRepository.saveAndFlush(user);
 
         return UserDetails.of(user);
     }

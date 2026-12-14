@@ -12,6 +12,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Locale;
+
 @Service
 @RequiredArgsConstructor
 public class InstructorService {
@@ -34,19 +36,20 @@ public class InstructorService {
 
     @Transactional
     public InstructorDetails create(CreateInstructorRequest createInstructorRequest) {
+        String email = createInstructorRequest.email().toLowerCase(Locale.ROOT);
 
-        if (instructorRepository.existsByEmailIgnoreCase(createInstructorRequest.email()))
+        if (instructorRepository.existsByEmailIgnoreCase(email))
         {
             throw new EmailOrUsernameIsNotUnique();
         }
 
         Instructor instructor = Instructor.builder()
                 .fullName(createInstructorRequest.fullName())
-                .email(createInstructorRequest.email())
+                .email(email)
                 .bio(createInstructorRequest.bio())
                 .build();
 
-        instructorRepository.save(instructor);
+        instructorRepository.saveAndFlush(instructor);
 
         return InstructorDetails.of(instructor);
     }
