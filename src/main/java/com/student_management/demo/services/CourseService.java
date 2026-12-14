@@ -41,7 +41,7 @@ public class CourseService {
         return courses.map(CourseDetails::of);
     }
 
-    public CourseDetails create(CreateCourseRequest createCourseRequest) throws InstructorNotExistException, CourseAlreadyExistsException {
+    public CourseDetails create(CreateCourseRequest createCourseRequest) {
         Instructor instructor = instructorRepository.findById(createCourseRequest.instructorId())
                 .orElseThrow(InstructorNotExistException::new);
 
@@ -69,7 +69,7 @@ public class CourseService {
         return CourseDetails.of(course);
     }
 
-    public List<CourseDetails> findForInstructor(Long id) throws InstructorNotExistException {
+    public List<CourseDetails> findForInstructor(Long id) {
         instructorRepository.findById(id)
                 .orElseThrow(InstructorNotExistException::new);
 
@@ -85,7 +85,7 @@ public class CourseService {
         );
     }
 
-    public CourseDetails update(Long courseId, UpdateCourseRequest updateCourseRequest) throws CourseNotFoundException, CourseCannotBeEditedException, InstructorNotExistException {
+    public CourseDetails update(Long courseId, UpdateCourseRequest updateCourseRequest) {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(CourseNotFoundException::new);
         int courseActiveEnrollmentsNumber = enrollmentRepository.countByCourseIdAndStatus(course.getId(), EnrollmentStatus.ACTIVE);
@@ -118,7 +118,7 @@ public class CourseService {
         return CourseDetails.of(course);
     }
 
-    public CourseDetails publish(Long id) throws CourseNotFoundException {
+    public CourseDetails publish(Long id) {
         Course course = courseRepository.findById(id)
                 .orElseThrow(CourseNotFoundException::new);
 
@@ -134,7 +134,7 @@ public class CourseService {
         return CourseDetails.of(course);
     }
 
-    public CourseDetails archive(Long id) throws CourseCannotBeArchivedException, CourseNotFoundException {
+    public CourseDetails archive(Long id) {
         Course course = courseRepository.findById(id)
                 .orElseThrow(CourseNotFoundException::new);
 

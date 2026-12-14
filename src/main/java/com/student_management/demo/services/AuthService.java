@@ -28,7 +28,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
 
-    public UserDetails register(RegisterUserRequest registerUserRequest) throws EmailOrUsernameIsNotUnique {
+    public UserDetails register(RegisterUserRequest registerUserRequest) {
 
         if (userRepository.existsByEmailIgnoreCase(registerUserRequest.email())
             || userRepository.existsByUsernameIgnoreCase(registerUserRequest.username())
@@ -51,7 +51,7 @@ public class AuthService {
         return UserDetails.of(user);
     }
 
-    public LoginResponse login(LoginRequest loginRequest) throws AuthenticationException {
+    public LoginResponse login(LoginRequest loginRequest) {
         Authentication authentication;
 
         try {

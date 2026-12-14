@@ -2,10 +2,8 @@ package com.student_management.demo.controllers;
 
 import com.student_management.demo.DTOs.EnrollmentDetails;
 import com.student_management.demo.entities.UserPrincipal;
-import com.student_management.demo.exceptions.*;
 import com.student_management.demo.services.EnrollmentService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -25,18 +23,10 @@ public class EnrollmentController {
             @PathVariable Long courseId,
             @AuthenticationPrincipal UserPrincipal principal
     ) {
-        try {
-            EnrollmentDetails enrollmentDetails = enrollmentService.enroll(courseId, principal.getUser().getId());
+        EnrollmentDetails enrollmentDetails = enrollmentService.enroll(courseId, principal.getUser().getId());
 
-            return ResponseEntity.created(URI.create("/api/enrollments/" + enrollmentDetails.id()))
-                    .body(enrollmentDetails);
-        }catch(UserNotFoundException | CourseNotFoundException ex) {
-            return ResponseEntity.notFound().build();
-        }
-        catch (CourseCapacityReachedException | CourseCannotBeEnrolled ex)
-        {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        }
+        return ResponseEntity.created(URI.create("/api/enrollments/" + enrollmentDetails.id()))
+                .body(enrollmentDetails);
     }
 
     @DeleteMapping("/enrollments/{id}")
@@ -45,18 +35,13 @@ public class EnrollmentController {
             @PathVariable Long id,
             @AuthenticationPrincipal UserPrincipal principal
     ) {
-        try{
-            return ResponseEntity.ok()
-                    .body(
+        return ResponseEntity.ok()
+                .body(
                         enrollmentService.cancel(
                                 id,
                                 principal.getUser().getId(),
                                 principal.getUser().getRole()
                         )
-                    );
-        }catch (EnrollmentNotFoundException ex)
-        {
-            return ResponseEntity.notFound().build();
-        }
+                );
     }
 }

@@ -25,7 +25,7 @@ public class EnrollmentService {
     private final UserRepository userRepository;
 
     @Transactional
-    public EnrollmentDetails enroll(Long courseId, Long userId) throws CourseNotFoundException, UserNotFoundException, CourseCapacityReachedException, CourseCannotBeEnrolled {
+    public EnrollmentDetails enroll(Long courseId, Long userId) {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new CourseNotFoundException());
 
@@ -57,7 +57,7 @@ public class EnrollmentService {
     }
 
     @Transactional
-    public EnrollmentDetails cancel(Long id, Long requesterId, Role requesterRole) throws EnrollmentNotFoundException {
+    public EnrollmentDetails cancel(Long id, Long requesterId, Role requesterRole) {
         Enrollment enrollment = enrollmentRepository.findById(id)
                 .orElseThrow(() -> new EnrollmentNotFoundException());
 
@@ -71,7 +71,7 @@ public class EnrollmentService {
         return EnrollmentDetails.of(enrollment);
     }
 
-    public List<EnrollmentDetails> findAllForUser(Long id) throws UserNotFoundException {
+    public List<EnrollmentDetails> findAllForUser(Long id) {
         User user = userRepository.findByIdAndRole(id, Role.STUDENT)
                 .orElseThrow(() -> new UserNotFoundException());
 
@@ -81,7 +81,7 @@ public class EnrollmentService {
                 .toList();
     }
 
-    public List<EnrollmentDetails> findAllForCourse(Long id) throws CourseNotFoundException {
+    public List<EnrollmentDetails> findAllForCourse(Long id) {
         Course course = courseRepository.findById(id)
                 .orElseThrow(() -> new CourseNotFoundException());
 

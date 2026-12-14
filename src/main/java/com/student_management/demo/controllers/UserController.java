@@ -2,7 +2,6 @@ package com.student_management.demo.controllers;
 
 import com.student_management.demo.DTOs.EnrollmentDetails;
 import com.student_management.demo.DTOs.UserDetails;
-import com.student_management.demo.exceptions.UserNotFoundException;
 import com.student_management.demo.services.EnrollmentService;
 import com.student_management.demo.services.UserService;
 import lombok.RequiredArgsConstructor;
@@ -50,13 +49,8 @@ public class UserController {
     @PreAuthorize("hasRole('ADMIN') or #id == authentication.principal.user.id")
     public ResponseEntity<List<EnrollmentDetails>> getEnrollments(@PathVariable Long id)
     {
-        try {
-            return ResponseEntity.ok()
-                    .body(
-                        enrollmentService.findAllForUser(id)
-                    );
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.notFound().build();
-        }
+        return ResponseEntity.ok().body(
+                enrollmentService.findAllForUser(id)
+        );
     }
 }

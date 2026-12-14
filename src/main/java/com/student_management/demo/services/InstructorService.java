@@ -29,7 +29,7 @@ public class InstructorService {
         return InstructorDetails.of(instructor);
     }
 
-    public InstructorDetails create(CreateInstructorRequest createInstructorRequest) throws EmailOrUsernameIsNotUnique {
+    public InstructorDetails create(CreateInstructorRequest createInstructorRequest) {
 
         if (instructorRepository.existsByEmailIgnoreCase(createInstructorRequest.email()))
         {

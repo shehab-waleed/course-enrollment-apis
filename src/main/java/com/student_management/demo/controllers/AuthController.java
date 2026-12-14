@@ -5,12 +5,9 @@ import com.student_management.demo.DTOs.LoginResponse;
 import com.student_management.demo.DTOs.RefreshTokenRequest;
 import com.student_management.demo.DTOs.RegisterUserRequest;
 import com.student_management.demo.DTOs.UserDetails;
-import com.student_management.demo.exceptions.AuthenticationException;
-import com.student_management.demo.exceptions.EmailOrUsernameIsNotUnique;
 import com.student_management.demo.services.AuthService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -29,23 +26,15 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<UserDetails> register(@RequestBody RegisterUserRequest registerUserRequest)
     {
-        try {
-            UserDetails userDetails = authService.register(registerUserRequest);
+        UserDetails userDetails = authService.register(registerUserRequest);
 
-            return ResponseEntity.created(URI.create("/api/users/" + userDetails.id()))
-                    .body(userDetails);
-        }catch (EmailOrUsernameIsNotUnique e){
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        }
+        return ResponseEntity.created(URI.create("/api/users/" + userDetails.id()))
+                .body(userDetails);
     }
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest loginRequest) {
-        try {
-            return ResponseEntity.ok(authService.login(loginRequest));
-        } catch (AuthenticationException exception) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+        return ResponseEntity.ok(authService.login(loginRequest));
     }
 
     @PostMapping("/refresh")

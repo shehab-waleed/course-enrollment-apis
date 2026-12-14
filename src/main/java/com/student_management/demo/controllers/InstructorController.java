@@ -3,13 +3,10 @@ package com.student_management.demo.controllers;
 import com.student_management.demo.DTOs.CourseDetails;
 import com.student_management.demo.DTOs.CreateInstructorRequest;
 import com.student_management.demo.DTOs.InstructorDetails;
-import com.student_management.demo.exceptions.EmailOrUsernameIsNotUnique;
-import com.student_management.demo.exceptions.InstructorNotExistException;
 import com.student_management.demo.services.CourseService;
 import com.student_management.demo.services.InstructorService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -52,25 +49,17 @@ public class InstructorController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<InstructorDetails> create(@RequestBody CreateInstructorRequest createInstructorRequest)
     {
-        try {
-            InstructorDetails instructorDetails = instructorService.create(createInstructorRequest);
+        InstructorDetails instructorDetails = instructorService.create(createInstructorRequest);
 
-            return ResponseEntity.created(URI.create("/api/instructors/" + instructorDetails.id()))
-                    .body(instructorDetails);
-        }catch (EmailOrUsernameIsNotUnique e){
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        }
+        return ResponseEntity.created(URI.create("/api/instructors/" + instructorDetails.id()))
+                .body(instructorDetails);
     }
 
     @GetMapping("/{id}/courses")
     public ResponseEntity<List<CourseDetails>> getCourses(@PathVariable Long id)
     {
-        try {
-            return ResponseEntity.ok().body(
+        return ResponseEntity.ok().body(
                 courseService.findForInstructor(id)
-            );
-        }catch (InstructorNotExistException e){
-            return ResponseEntity.notFound().build();
-        }
+        );
     }
 }
