@@ -26,7 +26,7 @@ public class EnrollmentService {
 
     @Transactional
     public EnrollmentDetails enroll(Long courseId, Long userId) {
-        Course course = courseRepository.findById(courseId)
+        Course course = courseRepository.findByIdForUpdate(courseId)
                 .orElseThrow(() -> new CourseNotFoundException());
 
         User user = userRepository.findByIdAndRole(userId, Role.STUDENT)

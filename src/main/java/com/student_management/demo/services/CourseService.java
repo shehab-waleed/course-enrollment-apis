@@ -92,7 +92,7 @@ public class CourseService {
 
     @Transactional
     public CourseDetails update(Long courseId, UpdateCourseRequest updateCourseRequest) {
-        Course course = courseRepository.findById(courseId)
+        Course course = courseRepository.findByIdForUpdate(courseId)
                 .orElseThrow(CourseNotFoundException::new);
         int courseActiveEnrollmentsNumber = enrollmentRepository.countByCourseIdAndStatus(course.getId(), EnrollmentStatus.ACTIVE);
 
@@ -143,7 +143,7 @@ public class CourseService {
 
     @Transactional
     public CourseDetails archive(Long id) {
-        Course course = courseRepository.findById(id)
+        Course course = courseRepository.findByIdForUpdate(id)
                 .orElseThrow(CourseNotFoundException::new);
 
         boolean hasActiveEnrollment =  enrollmentRepository.existsByCourseIdAndStatus(course.getId(), EnrollmentStatus.ACTIVE);
