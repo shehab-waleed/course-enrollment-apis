@@ -11,9 +11,9 @@ import com.student_management.demo.exceptions.*;
 import com.student_management.demo.repositories.CourseRepository;
 import com.student_management.demo.repositories.EnrollmentRepository;
 import com.student_management.demo.repositories.UserRepository;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -54,8 +54,6 @@ public class EnrollmentService {
         enrollment.setEnrolledAt(LocalDateTime.now());
         enrollmentRepository.save(enrollment);
 
-        courseRepository.save(course);
-
         return EnrollmentDetails.of(enrollment);
     }
 
@@ -64,12 +62,8 @@ public class EnrollmentService {
         Enrollment enrollment = enrollmentRepository.findById(id)
                 .orElseThrow(() -> new EnrollmentNotFoundException());
 
-        enrollment.setStatus(EnrollmentStatus.CANCELED);
-
-        Course course = enrollment.getCourse();
-
-        enrollmentRepository.save(enrollment);
-        courseRepository.save(course);
+        enrollment.setStatus(EnrollmentStatus.CANCELLED);
+        enrollment.setCancelledAt(LocalDateTime.now());
 
         return EnrollmentDetails.of(enrollment);
     }
@@ -88,7 +82,7 @@ public class EnrollmentService {
         Course course = courseRepository.findById(id)
                 .orElseThrow(() -> new CourseNotFoundException());
 
-        return enrollmentRepository.findAllByCourseIdAndStatus(course.getId(), EnrollmentStatus.ACTIVE)
+        return enrollmentRepository.findAllByCourseId(course.getId())
                 .stream()
                 .map(EnrollmentDetails::of)
                 .toList();

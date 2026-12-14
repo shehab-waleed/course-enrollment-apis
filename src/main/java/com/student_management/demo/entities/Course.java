@@ -30,26 +30,28 @@ public class Course {
     private Instructor instructor;
 
     public boolean isPublished() {
-        return status.equals(CourseStatus.PUBLISHED);
+        return status == CourseStatus.PUBLISHED;
     }
 
     public boolean isArchived() {
-        return status.equals(CourseStatus.ARCHIVED);
+        return status == CourseStatus.ARCHIVED;
     }
 
     public boolean isPublishable() {
-        return ! isPublished() && capacity > 0 && price.compareTo(BigDecimal.ZERO) > 0 && ! isArchived();
+        return ! isPublished()
+                && ! isArchived()
+                && title != null
+                && ! title.isBlank()
+                && price != null
+                && price.compareTo(BigDecimal.ZERO) >= 0
+                && capacity > 0;
     }
 
     public boolean isEditable() {
-        return ! isArchived();
-    }
-
-    public boolean reachedMaximumCapacity() {
-        return capacity <= 0;
+        return status != CourseStatus.ARCHIVED;
     }
 
     public boolean isEnrollable() {
-        return !status.equals(CourseStatus.DRAFT);
+        return status == CourseStatus.PUBLISHED;
     }
 }

@@ -2,7 +2,6 @@ package com.student_management.demo.services;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -10,8 +9,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
-import java.time.Instant;
-import java.time.LocalDate;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -29,7 +26,7 @@ public class JwtService {
         return Jwts.builder()
                 .claims(claims)
                 .subject(username)
-                .signWith(SignatureAlgorithm.HS256, getSecret())
+                .signWith(getSecret(), Jwts.SIG.HS256)
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + ACCESS_TOKEN_EXPIRY_MS))
                 .compact();
@@ -53,7 +50,7 @@ public class JwtService {
 
     private Claims extractAllClaims(String token) {
         return Jwts.parser()
-                .verifyWith((SecretKey) getSecret())
+                .verifyWith(getSecret())
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();

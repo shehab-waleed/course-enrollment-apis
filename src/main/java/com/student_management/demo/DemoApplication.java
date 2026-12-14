@@ -1,6 +1,5 @@
 package com.student_management.demo;
 
-import com.student_management.demo.services.EnrollmentService;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 

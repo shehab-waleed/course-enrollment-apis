@@ -18,12 +18,12 @@ public class RequestDurationLoggerAspect {
     {
         Long startTime = System.currentTimeMillis();
 
-        Object ojb = pjp.proceed();
+        Object result = pjp.proceed();
 
         Long endTime = System.currentTimeMillis();
 
         LOGGER.info("Time taken to execute " + pjp.getSignature().getName() + " method is " +  (endTime - startTime) + " ms");
 
-        return ojb;
+        return result;
     }
 }

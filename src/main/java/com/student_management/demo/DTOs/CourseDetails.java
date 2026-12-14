@@ -5,6 +5,7 @@ import com.student_management.demo.enums.CourseStatus;
 import lombok.Builder;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Builder
 public record CourseDetails(
@@ -14,6 +15,8 @@ public record CourseDetails(
         CourseStatus status,
         BigDecimal price,
         InstructorDetails instructorDetails,
+        Long instructorId,
+        LocalDateTime createdAt,
         int capacity
 ) {
 
@@ -27,9 +30,11 @@ public record CourseDetails(
                 .title(course.getTitle())
                 .description(course.getDescription())
                 .instructorDetails(InstructorDetails.of(course.getInstructor()))
+                .instructorId(course.getInstructor() == null ? null : course.getInstructor().getId())
                 .status(course.getStatus())
                 .price(course.getPrice())
                 .capacity(course.getCapacity())
+                .createdAt(course.getCreatedAt())
                 .build();
     }
 }

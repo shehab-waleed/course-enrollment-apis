@@ -52,11 +52,14 @@ public class AuthService {
     }
 
     public LoginResponse login(LoginRequest loginRequest) throws AuthenticationException {
-        Authentication authentication
-                 = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginRequest.username(), loginRequest.password()));
+        Authentication authentication;
 
-        if (! authentication.isAuthenticated()) {
-            throw new AuthenticationException("Invalid username and password");
+        try {
+            authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(loginRequest.username(), loginRequest.password())
+            );
+        } catch (org.springframework.security.core.AuthenticationException exception) {
+            throw new AuthenticationException("Invalid username or password");
         }
 
         User user = ((UserPrincipal) authentication.getPrincipal()).getUser();

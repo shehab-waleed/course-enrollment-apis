@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("api/users")
+@RequestMapping("/api/users")
 @RequiredArgsConstructor
 public class UserController {
     private final UserService userService;
@@ -21,7 +21,7 @@ public class UserController {
 
     @GetMapping
     public ResponseEntity<Page<UserDetails>> get(
-            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
         return ResponseEntity.ok().body(
@@ -43,7 +43,7 @@ public class UserController {
         );
     }
 
-    @GetMapping("{id}/enrollments")
+    @GetMapping("/{id}/enrollments")
     public ResponseEntity<List<EnrollmentDetails>> getEnrollments(@PathVariable Long id)
     {
         try {

@@ -17,40 +17,44 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.net.URI;
+
 @RestController
-@RequestMapping("api/auth")
+@RequestMapping("/api/auth")
 @RequiredArgsConstructor
 @SecurityRequirements
 public class AuthController {
     private final AuthService authService;
 
-    @PostMapping("register")
+    @PostMapping("/register")
     public ResponseEntity<UserDetails> register(@RequestBody RegisterUserRequest registerUserRequest)
     {
         try {
             UserDetails userDetails = authService.register(registerUserRequest);
 
-            return ResponseEntity.status(HttpStatus.CREATED).body(
-                    userDetails
-            );
+            return ResponseEntity.created(URI.create("/api/users/" + userDetails.id()))
+                    .body(userDetails);
         }catch (EmailOrUsernameIsNotUnique e){
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
     }
 
-    @PostMapping("login")
-    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest loginRequest) throws AuthenticationException {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(authService.login(loginRequest));
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest loginRequest) {
+        try {
+            return ResponseEntity.ok(authService.login(loginRequest));
+        } catch (AuthenticationException exception) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
     }
 
-    @PostMapping("refresh")
+    @PostMapping("/refresh")
     public ResponseEntity<LoginResponse> refresh(@RequestBody RefreshTokenRequest refreshTokenRequest) {
         return ResponseEntity.ok()
                 .body(authService.refresh(refreshTokenRequest.refreshToken()));
     }
 
-    @PostMapping("logout")
+    @PostMapping("/logout")
     public ResponseEntity<Void> logout(@RequestBody RefreshTokenRequest refreshTokenRequest) {
         authService.logout(refreshTokenRequest.refreshToken());
 

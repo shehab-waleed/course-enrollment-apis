@@ -4,7 +4,10 @@ import com.student_management.demo.entities.Course;
 import com.student_management.demo.enums.CourseStatus;
 import org.springframework.data.jpa.domain.Specification;
 
-public class CourseSpecification {
+public final class CourseSpecification {
+    private CourseSpecification() {
+    }
+
     public static Specification<Course> hasInstructorId(Long id) {
         return (root, query, cb) ->
                 id == null ? null :

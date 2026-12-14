@@ -5,4 +5,4 @@ public record CreateInstructorRequest(
         String email,
         String bio
 ) {
-};
+}

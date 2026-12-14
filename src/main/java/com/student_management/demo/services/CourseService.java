@@ -14,12 +14,13 @@ import com.student_management.demo.repositories.EnrollmentRepository;
 import com.student_management.demo.repositories.InstructorRepository;
 import com.student_management.demo.repositories.specifications.CourseSpecification;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -27,7 +28,6 @@ import java.util.List;
 public class CourseService {
     private final CourseRepository courseRepository;
     private final InstructorRepository instructorRepository;
-    private final InstructorService instructorService;
     private final EnrollmentRepository enrollmentRepository;
 
     public Page<CourseDetails> findAll(Pageable pageable, CourseFilters courseFilters) {
@@ -42,12 +42,8 @@ public class CourseService {
     }
 
     public CourseDetails create(CreateCourseRequest createCourseRequest) throws InstructorNotExistException, CourseAlreadyExistsException {
-        if (! instructorService.existsById(createCourseRequest.instructorId()))
-        {
-            throw new InstructorNotExistException();
-        }
-
-        Instructor instructor = instructorRepository.findById(createCourseRequest.instructorId()).orElse(null);
+        Instructor instructor = instructorRepository.findById(createCourseRequest.instructorId())
+                .orElseThrow(InstructorNotExistException::new);
 
         boolean duplicateExists = courseRepository.existsByTitleAndInstructorId(
                 createCourseRequest.title(),
@@ -65,6 +61,7 @@ public class CourseService {
                 .price(createCourseRequest.price())
                 .capacity(createCourseRequest.capacity())
                 .status(CourseStatus.DRAFT)
+                .createdAt(LocalDateTime.now())
                 .instructor(instructor)
                 .build()
         );
@@ -73,10 +70,8 @@ public class CourseService {
     }
 
     public List<CourseDetails> findForInstructor(Long id) throws InstructorNotExistException {
-        if (! instructorService.existsById(id))
-        {
-            throw new InstructorNotExistException();
-        }
+        instructorRepository.findById(id)
+                .orElseThrow(InstructorNotExistException::new);
 
         return courseRepository.findByInstructorId(id)
                 .stream()
@@ -90,14 +85,27 @@ public class CourseService {
         );
     }
 
-    public CourseDetails update(int courseId, UpdateCourseRequest updateCourseRequest) throws CourseNotFoundException, CourseCannotBeEditied {
-        Course course = courseRepository.findById((long) courseId)
+    public CourseDetails update(Long courseId, UpdateCourseRequest updateCourseRequest) throws CourseNotFoundException, CourseCannotBeEditedException, InstructorNotExistException {
+        Course course = courseRepository.findById(courseId)
                 .orElseThrow(CourseNotFoundException::new);
         int courseActiveEnrollmentsNumber = enrollmentRepository.countByCourseIdAndStatus(course.getId(), EnrollmentStatus.ACTIVE);
 
-        if (!course.isEditable() || updateCourseRequest.capacity() < courseActiveEnrollmentsNumber)
+        if (!course.isEditable()
+                || updateCourseRequest.capacity() < courseActiveEnrollmentsNumber
+                || updateCourseRequest.capacity() < 1
+                || updateCourseRequest.title() == null
+                || updateCourseRequest.title().isBlank()
+                || updateCourseRequest.price() == null
+                || updateCourseRequest.price().compareTo(BigDecimal.ZERO) < 0)
         {
-            throw new CourseCannotBeEditied();
+            throw new CourseCannotBeEditedException();
+        }
+
+        if (updateCourseRequest.instructorId() != null) {
+            Instructor instructor = instructorRepository.findById(updateCourseRequest.instructorId())
+                    .orElseThrow(InstructorNotExistException::new);
+
+            course.setInstructor(instructor);
         }
 
         course.setTitle(updateCourseRequest.title());
@@ -110,7 +118,7 @@ public class CourseService {
         return CourseDetails.of(course);
     }
 
-    public CourseDetails publish(long id) throws CourseNotFoundException {
+    public CourseDetails publish(Long id) throws CourseNotFoundException {
         Course course = courseRepository.findById(id)
                 .orElseThrow(CourseNotFoundException::new);
 
@@ -126,7 +134,7 @@ public class CourseService {
         return CourseDetails.of(course);
     }
 
-    public CourseDetails archive(long id) throws CourseCannotBeArchievedException, CourseNotFoundException {
+    public CourseDetails archive(Long id) throws CourseCannotBeArchivedException, CourseNotFoundException {
         Course course = courseRepository.findById(id)
                 .orElseThrow(CourseNotFoundException::new);
 
@@ -134,7 +142,7 @@ public class CourseService {
 
         if ( course.isArchived() ||  hasActiveEnrollment )
         {
-            throw new CourseCannotBeArchievedException();
+            throw new CourseCannotBeArchivedException();
         }
 
         course.setStatus(CourseStatus.ARCHIVED);

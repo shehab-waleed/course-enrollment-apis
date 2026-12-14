@@ -7,15 +7,13 @@ import com.student_management.demo.exceptions.EmailOrUsernameIsNotUnique;
 import com.student_management.demo.exceptions.InstructorNotExistException;
 import com.student_management.demo.services.CourseService;
 import com.student_management.demo.services.InstructorService;
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.List;
 
 @RestController
@@ -27,7 +25,7 @@ public class InstructorController {
 
     @GetMapping
     public ResponseEntity<Page<InstructorDetails>> get(
-            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
         return ResponseEntity.ok().body(
@@ -55,15 +53,14 @@ public class InstructorController {
         try {
             InstructorDetails instructorDetails = instructorService.create(createInstructorRequest);
 
-            return ResponseEntity.status(HttpStatus.CREATED).body(
-                    instructorDetails
-            );
+            return ResponseEntity.created(URI.create("/api/instructors/" + instructorDetails.id()))
+                    .body(instructorDetails);
         }catch (EmailOrUsernameIsNotUnique e){
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
     }
 
-    @GetMapping("{id}/courses")
+    @GetMapping("/{id}/courses")
     public ResponseEntity<List<CourseDetails>> getCourses(@PathVariable Long id)
     {
         try {

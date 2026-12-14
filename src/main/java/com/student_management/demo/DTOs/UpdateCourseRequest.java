@@ -6,6 +6,7 @@ public record UpdateCourseRequest(
         String title,
         String description,
         int capacity,
-        BigDecimal price
+        BigDecimal price,
+        Long instructorId
 ) {
 }
