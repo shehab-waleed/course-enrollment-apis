@@ -1,5 +1,6 @@
 package com.student_management.demo.services;
 
+import com.student_management.demo.config.JwtProperties;
 import com.student_management.demo.entities.RefreshToken;
 import com.student_management.demo.entities.User;
 import com.student_management.demo.repositories.RefreshTokenRepository;
@@ -22,9 +23,8 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class RefreshTokenService {
-    private static final Duration REFRESH_TOKEN_LIFETIME = Duration.ofDays(7);
-
     private final RefreshTokenRepository refreshTokenRepository;
+    private final JwtProperties jwtProperties;
     private final SecureRandom secureRandom = new SecureRandom();
 
     @Transactional
@@ -70,7 +70,7 @@ public class RefreshTokenService {
                 .user(user)
                 .familyId(familyId)
                 .createdAt(now)
-                .expiresAt(now.plus(REFRESH_TOKEN_LIFETIME))
+                .expiresAt(now.plus(jwtProperties.refreshTokenTtl()))
                 .build();
 
         refreshTokenRepository.save(refreshToken);

@@ -1,10 +1,12 @@
 package com.student_management.demo.services;
 
+import com.student_management.demo.config.JwtProperties;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-import org.springframework.beans.factory.annotation.Value;
+import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
@@ -15,10 +17,14 @@ import java.util.Map;
 import java.util.function.Function;
 
 @Service
+@RequiredArgsConstructor
 public class JwtService {
-    @Value("${jwt.secret}")
-    private String jwtSecret;
-    private static final long ACCESS_TOKEN_EXPIRY_MS = 1000 * 60 * 15;
+    private final JwtProperties jwtProperties;
+
+    @PostConstruct
+    void validateSecret() {
+        getSecret();
+    }
 
     public String generateToken(String username) {
         Map<String, Object> claims = new HashMap<>();
@@ -28,12 +34,16 @@ public class JwtService {
                 .subject(username)
                 .signWith(getSecret(), Jwts.SIG.HS256)
                 .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + ACCESS_TOKEN_EXPIRY_MS))
+                .expiration(new Date(System.currentTimeMillis() + jwtProperties.accessTokenTtl().toMillis()))
                 .compact();
     }
 
     private SecretKey getSecret() {
-        byte[] keyBytes = Decoders.BASE64.decode(jwtSecret);
+        byte[] keyBytes = Decoders.BASE64.decode(jwtProperties.secret());
+
+        if (keyBytes.length < 32) {
+            throw new IllegalStateException("JWT secret must decode to at least 32 bytes");
+        }
 
         return Keys.hmacShaKeyFor(keyBytes);
     }

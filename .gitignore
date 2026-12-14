@@ -32,6 +32,7 @@ build/
 ### VS Code ###
 .vscode/
 
-*application.properties
+application-local.properties
+application-*.local.properties
 .env
 .DS_Store
