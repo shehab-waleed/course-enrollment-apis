@@ -3,6 +3,7 @@ package com.student_management.demo.controllers;
 import com.student_management.demo.DTOs.*;
 import com.student_management.demo.services.CourseService;
 import com.student_management.demo.services.EnrollmentService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,7 +23,7 @@ public class CourseController {
 
     @GetMapping
     public ResponseEntity<Page<CourseDetails>> findAll(
-            @ModelAttribute CourseFilters courseFilters,
+            @Valid @ModelAttribute CourseFilters courseFilters,
             Pageable pageable
             ) {
         return ResponseEntity.ok().body(courseService.findAll(
@@ -44,7 +45,7 @@ public class CourseController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<CourseDetails> create(@RequestBody CreateCourseRequest createCourseRequest)
+    public ResponseEntity<CourseDetails> create(@Valid @RequestBody CreateCourseRequest createCourseRequest)
     {
         CourseDetails courseDetails = courseService.create(createCourseRequest);
 
@@ -54,7 +55,7 @@ public class CourseController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<CourseDetails> update(@PathVariable Long id, @RequestBody UpdateCourseRequest updateCourseRequest) {
+    public ResponseEntity<CourseDetails> update(@PathVariable Long id, @Valid @RequestBody UpdateCourseRequest updateCourseRequest) {
         return ResponseEntity.ok().body(
                 courseService.update(id, updateCourseRequest)
         );

@@ -5,6 +5,7 @@ import com.student_management.demo.DTOs.CreateInstructorRequest;
 import com.student_management.demo.DTOs.InstructorDetails;
 import com.student_management.demo.services.CourseService;
 import com.student_management.demo.services.InstructorService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
@@ -47,7 +48,7 @@ public class InstructorController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<InstructorDetails> create(@RequestBody CreateInstructorRequest createInstructorRequest)
+    public ResponseEntity<InstructorDetails> create(@Valid @RequestBody CreateInstructorRequest createInstructorRequest)
     {
         InstructorDetails instructorDetails = instructorService.create(createInstructorRequest);
 
