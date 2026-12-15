@@ -33,6 +33,8 @@ YAML groups related settings:
 spring:
   jpa:
     open-in-view: false
+    hibernate:
+      ddl-auto: "${SPRING_JPA_HIBERNATE_DDL_AUTO:validate}"
   datasource:
     url: "${SPRING_DATASOURCE_URL}"
 
@@ -43,6 +45,8 @@ app:
 ```
 
 Quote values containing `:` or `*`.
+
+Database schema changes belong in Flyway migrations under `src/main/resources/db/migration`. Hibernate uses `ddl-auto=validate` to verify mappings against the migrated schema instead of owning it.
 
 ## Profiles
 

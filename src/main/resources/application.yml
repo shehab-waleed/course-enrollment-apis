@@ -11,7 +11,7 @@ spring:
       enabled: "${SPRING_H2_CONSOLE_ENABLED:false}"
   jpa:
     hibernate:
-      ddl-auto: "${SPRING_JPA_HIBERNATE_DDL_AUTO:update}"
+      ddl-auto: "${SPRING_JPA_HIBERNATE_DDL_AUTO:validate}"
     open-in-view: false
 
 app:

@@ -44,4 +44,7 @@ public class RefreshToken {
     private LocalDateTime revokedAt;
 
     private Long replacedById;
+
+    @Version
+    private Long version;
 }

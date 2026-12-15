@@ -102,6 +102,8 @@ private Long version;
 
 On conflict, JPA throws an optimistic locking exception. The application can retry or return `409`.
 
+In this project, entities carry `@Version` and `GlobalExceptionHandler` maps `OptimisticLockingFailureException` to `409 Conflict`.
+
 Good when conflicts are rare and reads dominate.
 
 ## Isolation levels
