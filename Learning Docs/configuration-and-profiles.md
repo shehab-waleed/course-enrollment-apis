@@ -46,7 +46,7 @@ app:
 
 Quote values containing `:` or `*`.
 
-Database schema changes belong in Flyway migrations under `src/main/resources/db/migration`. Hibernate uses `ddl-auto=validate` to verify mappings against the migrated schema instead of owning it.
+Database schema changes belong in Liquibase changelogs under `src/main/resources/db/changelog`, included from `db.changelog-master.yaml`. Hibernate uses `ddl-auto=validate` to verify mappings against the migrated schema instead of owning it.
 
 ## Profiles
 

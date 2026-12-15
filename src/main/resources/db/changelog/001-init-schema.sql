@@ -1,3 +1,6 @@
+--liquibase formatted sql
+
+--changeset course-enrollment:001-init-schema
 CREATE TABLE instructor (
     id BIGINT NOT NULL AUTO_INCREMENT,
     full_name VARCHAR(100) NOT NULL,
