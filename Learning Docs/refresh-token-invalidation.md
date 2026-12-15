@@ -4,8 +4,8 @@
 
 A JWT alone **cannot be revoked** before it expires because it is stateless. So we separate two token types:
 
-- **Access Token**: a short-lived JWT (15 minutes) validated without a database lookup.
-- **Refresh Token**: a long-lived random token (7 days), stored in the database as a hash, and revoked when needed.
+- **Access Token**: a short-lived JWT, configurable through `app.jwt.access-token-ttl` (default 15 minutes), validated without a database lookup.
+- **Refresh Token**: a long-lived random token, configurable through `app.jwt.refresh-token-ttl` (default 7 days), stored in the database as a hash, and revoked when needed.
 
 The refresh token is not a JWT. It is a random string, and we store only its SHA-256 hash. That way, if the database leaks, the tokens themselves cannot be used.
 
@@ -246,7 +246,7 @@ With multiple instances, each one has its own independent lock, and the race rem
 
 | Approach | Lock | Complexity | Best For |
 |---|---|---|---|
-| Pessimistic Write | DB row lock | Simple | Current project and low traffic |
+| Pessimistic Write | DB row lock | Simple | Low-to-moderate traffic |
 | Optimistic | @Version | Medium | Few conflicts |
 | Atomic Update | No extended lock | Medium | High traffic |
 | Redis Lock | External | High | Multi-instance / distributed |
@@ -257,9 +257,49 @@ With multiple instances, each one has its own independent lock, and the race rem
 
 ## Recommendation
 
-- **For now:** keep the Pessimistic Write Lock. It is simple, correct, and appropriate for the project's size.
-- **If traffic grows:** move to Atomic Conditional Update.
-- **If the system becomes distributed:** use a Redis lock or a sessions table with a session-level lock.
+- **Simple systems:** Pessimistic Write Lock is easy to reason about and correct.
+- **Higher traffic:** consider atomic conditional updates.
+- **Distributed systems:** use a Redis lock or a session-level table lock.
+
+---
+
+## Scheduled Cleanup
+
+Refresh tokens accumulate over time. A cleanup process should remove:
+
+- tokens whose `expiresAt` is in the past
+- revoked tokens older than a retention window
+
+Important rules:
+
+- Keep revoked tokens long enough for reuse detection to identify stolen tokens and revoke the family.
+- Do not delete active, unexpired tokens.
+- Index `expires_at` and `revoked_at` for cleanup queries.
+- Run cleanup in a transaction.
+- In multi-instance deployments, use a lock/scheduler coordination mechanism or a dedicated worker so cleanup is not duplicated unnecessarily.
+- Keep retention configurable.
+
+Example cleanup predicate:
+
+```text
+expiresAt < now
+OR (revokedAt != null AND revokedAt < now - revokedRetention)
+```
+
+---
+
+## Design Trade-offs and Extensions
+
+- Access token lifetime should be short because it cannot be revoked without extra state.
+- Refresh token lifetime should be long enough for usability but bounded.
+- Logout of one refresh token does not revoke other sessions.
+- Access tokens remain valid until expiry unless a denylist or token-version mechanism exists.
+- Common extensions:
+  - logout from all devices
+  - revoke all tokens on password change
+  - key rotation with `kid`
+  - reuse-detection metrics and alerts
+  - cleanup scheduling and monitoring
 
 ---
 
@@ -270,36 +310,18 @@ With multiple instances, each one has its own independent lock, and the race rem
 - `services/RefreshTokenService.java`
 - `services/AuthService.java`
 - `controllers/AuthController.java`
-- `config/SecurityConfig.java`
+- `config/JwtProperties.java`
+- `config/RefreshTokenCleanupProperties.java`
+- `jobs/RefreshTokenCleanupJob.java`
 - `services/JwtService.java`
+- `src/main/resources/application.yml`
 
 ---
 
-## Test Results
+## Related Docs
 
-Tested through HTTP requests against H2:
-
-| Test | Result |
-|---|---|
-| Register | `201` |
-| Login | access + refresh token |
-| Protected request with access token | `200` |
-| First refresh | Success |
-| Reusing an old refresh token | `401` + family revoked |
-| Using the new token after reuse detection | `401` |
-| Logout | `204` |
-| Refresh after logout | `401` |
-| OpenAPI | All auth endpoints present |
-
----
-
-## Additional Notes
-
-- Access token lifetime is 15 minutes.
-- Refresh token lifetime is 7 days.
-- There is no scheduled cleanup for expired or revoked tokens yet.
-- Logout revokes only the submitted token, not all sessions.
-- Still needed:
-  - Logout from all devices
-  - Revoke all tokens on password change
-  - Periodic cleanup of old tokens
+- [Authentication and JWT](authentication-and-jwt.md)
+- [Spring transactions](spring-transactions.md)
+- [Configuration and profiles](configuration-and-profiles.md)
+- [Integration testing](integration-testing.md)
+- [Back to index](README.md)
