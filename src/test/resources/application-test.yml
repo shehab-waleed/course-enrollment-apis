@@ -17,3 +17,6 @@ app:
     secret: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
     access-token-ttl: 15m
     refresh-token-ttl: 7d
+  refresh-token:
+    cleanup-cron: "0 0 3 * * *"
+    revoked-retention: 7d

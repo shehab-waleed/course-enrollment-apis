@@ -13,6 +13,7 @@ import com.student_management.demo.repositories.InstructorRepository;
 import com.student_management.demo.repositories.RefreshTokenRepository;
 import com.student_management.demo.repositories.UserRepository;
 import com.student_management.demo.services.JwtService;
+import com.student_management.demo.services.RefreshTokenService;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -58,6 +59,9 @@ public abstract class ApiIntegrationTestSupport {
 
     @Autowired
     protected JwtService jwtService;
+
+    @Autowired
+    protected RefreshTokenService refreshTokenService;
 
     protected final ObjectMapper objectMapper = new ObjectMapper();
 

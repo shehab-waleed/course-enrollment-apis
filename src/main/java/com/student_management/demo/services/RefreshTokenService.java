@@ -1,6 +1,7 @@
 package com.student_management.demo.services;
 
 import com.student_management.demo.config.JwtProperties;
+import com.student_management.demo.config.RefreshTokenCleanupProperties;
 import com.student_management.demo.entities.RefreshToken;
 import com.student_management.demo.entities.User;
 import com.student_management.demo.repositories.RefreshTokenRepository;
@@ -25,6 +26,7 @@ import java.util.UUID;
 public class RefreshTokenService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final JwtProperties jwtProperties;
+    private final RefreshTokenCleanupProperties cleanupProperties;
     private final SecureRandom secureRandom = new SecureRandom();
 
     @Transactional
@@ -59,6 +61,14 @@ public class RefreshTokenService {
         refreshTokenRepository.findByTokenHashForUpdate(hash(rawToken))
                 .filter(token -> token.getRevokedAt() == null)
                 .ifPresent(token -> token.setRevokedAt(LocalDateTime.now()));
+    }
+
+    @Transactional
+    public int cleanupExpiredAndRevoked(LocalDateTime now) {
+        return refreshTokenRepository.deleteExpiredOrRevoked(
+                now,
+                now.minus(cleanupProperties.revokedRetention())
+        );
     }
 
     private String create(User user, String familyId, RefreshToken replacedToken) {
