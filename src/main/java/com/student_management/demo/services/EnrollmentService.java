@@ -65,6 +65,10 @@ public class EnrollmentService {
             throw new EnrollmentNotFoundException();
         }
 
+        if (enrollment.getStatus() == EnrollmentStatus.CANCELLED) {
+            return EnrollmentDetails.of(enrollment);
+        }
+
         enrollment.setStatus(EnrollmentStatus.CANCELLED);
         enrollment.setCancelledAt(LocalDateTime.now());
 

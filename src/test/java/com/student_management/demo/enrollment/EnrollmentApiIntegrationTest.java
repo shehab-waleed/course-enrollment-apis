@@ -1,5 +1,6 @@
 package com.student_management.demo.enrollment;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.student_management.demo.entities.Course;
 import com.student_management.demo.entities.User;
 import com.student_management.demo.enums.CourseStatus;
@@ -10,6 +11,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MvcResult;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -47,6 +49,26 @@ class EnrollmentApiIntegrationTest extends ApiIntegrationTestSupport {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("CANCELLED"))
                 .andExpect(jsonPath("$.cancelledAt").exists());
+    }
+
+    @Test
+    void repeatedCancellationReturnsCurrentCancelledState() throws Exception {
+        User student = createUser("student", Role.STUDENT);
+        Course course = createCourse(createInstructor(), CourseStatus.PUBLISHED, 2);
+        long enrollmentId = enroll(student, course);
+
+        MvcResult firstCancellation = mockMvc.perform(delete("/api/enrollments/{id}", enrollmentId)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(student)))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        JsonNode firstResponse = objectMapper.readTree(firstCancellation.getResponse().getContentAsString());
+
+        mockMvc.perform(delete("/api/enrollments/{id}", enrollmentId)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(student)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELLED"))
+                .andExpect(jsonPath("$.cancelledAt").value(firstResponse.get("cancelledAt").asText()));
     }
 
     @Test
