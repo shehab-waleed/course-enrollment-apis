@@ -6,6 +6,7 @@ import lombok.Builder;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 @Builder
 public record CourseDetails(
@@ -22,15 +23,14 @@ public record CourseDetails(
 
     public static CourseDetails of(Course course)
     {
-        if (course == null)
-            return null;
+        Objects.requireNonNull(course, "course must not be null");
 
         return CourseDetails.builder()
                 .id(course.getId())
                 .title(course.getTitle())
                 .description(course.getDescription())
                 .instructorDetails(InstructorDetails.of(course.getInstructor()))
-                .instructorId(course.getInstructor() == null ? null : course.getInstructor().getId())
+                .instructorId(course.getInstructor().getId())
                 .status(course.getStatus())
                 .price(course.getPrice())
                 .capacity(course.getCapacity())

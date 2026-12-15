@@ -34,14 +34,8 @@ public class UserController {
     @PreAuthorize("hasRole('ADMIN') or #id == authentication.principal.user.id")
     public ResponseEntity<UserDetails> getById(@PathVariable Long id)
     {
-        UserDetails userDetails = userService.findById(id);
-
-        if (userDetails == null) {
-            return ResponseEntity.notFound().build();
-        }
-
         return ResponseEntity.ok().body(
-                userDetails
+                userService.findById(id)
         );
     }
 

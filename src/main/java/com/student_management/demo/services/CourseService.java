@@ -85,9 +85,9 @@ public class CourseService {
 
     @Transactional(readOnly = true)
     public CourseDetails findById(Long id) {
-        return CourseDetails.of(
-                courseRepository.findById(id).orElse(null)
-        );
+        return courseRepository.findById(id)
+                .map(CourseDetails::of)
+                .orElseThrow(CourseNotFoundException::new);
     }
 
     @Transactional

@@ -5,6 +5,7 @@ import com.student_management.demo.enums.Role;
 import lombok.Builder;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 @Builder
 public record UserDetails(
@@ -18,7 +19,7 @@ public record UserDetails(
 
     public static UserDetails of(User user)
     {
-        if (user == null) return null;
+        Objects.requireNonNull(user, "user must not be null");
 
         return UserDetails.builder()
                 .id(user.getId())

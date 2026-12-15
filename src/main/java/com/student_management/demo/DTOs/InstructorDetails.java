@@ -2,6 +2,8 @@ package com.student_management.demo.DTOs;
 
 import com.student_management.demo.entities.Instructor;
 
+import java.util.Objects;
+
 public record InstructorDetails(
         Long id,
         String fullName,
@@ -9,9 +11,7 @@ public record InstructorDetails(
         String bio
 ) {
     public static InstructorDetails of(Instructor instructor) {
-        if  (instructor == null) {
-            return null;
-        }
+        Objects.requireNonNull(instructor, "instructor must not be null");
 
         return new InstructorDetails(
                 instructor.getId(),

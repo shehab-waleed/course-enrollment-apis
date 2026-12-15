@@ -34,13 +34,7 @@ public class CourseController {
 
     @GetMapping("/{id}")
     public ResponseEntity<CourseDetails> findById(@PathVariable Long id) {
-        CourseDetails courseDetails = courseService.findById(id);
-
-        if (courseDetails == null) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok().body(courseDetails);
+        return ResponseEntity.ok().body(courseService.findById(id));
     }
 
     @PostMapping

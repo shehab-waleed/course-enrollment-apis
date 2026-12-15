@@ -4,6 +4,7 @@ import com.student_management.demo.DTOs.CreateInstructorRequest;
 import com.student_management.demo.DTOs.InstructorDetails;
 import com.student_management.demo.entities.Instructor;
 import com.student_management.demo.exceptions.EmailOrUsernameIsNotUnique;
+import com.student_management.demo.exceptions.InstructorNotExistException;
 import com.student_management.demo.repositories.InstructorRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -29,9 +30,9 @@ public class InstructorService {
 
     @Transactional(readOnly = true)
     public InstructorDetails findById(Long id) {
-        Instructor instructor = instructorRepository.findById(id).orElse(null);
-
-        return InstructorDetails.of(instructor);
+        return instructorRepository.findById(id)
+                .map(InstructorDetails::of)
+                .orElseThrow(InstructorNotExistException::new);
     }
 
     @Transactional

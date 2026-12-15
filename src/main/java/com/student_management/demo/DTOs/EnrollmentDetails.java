@@ -5,6 +5,7 @@ import com.student_management.demo.enums.EnrollmentStatus;
 import lombok.Builder;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 @Builder
 public record EnrollmentDetails(
@@ -16,6 +17,10 @@ public record EnrollmentDetails(
         Long courseId
 ) {
     public static EnrollmentDetails of(Enrollment enrollment) {
+        Objects.requireNonNull(enrollment, "enrollment must not be null");
+        Objects.requireNonNull(enrollment.getUser(), "enrollment user must not be null");
+        Objects.requireNonNull(enrollment.getCourse(), "enrollment course must not be null");
+
         return EnrollmentDetails.builder()
                 .id(enrollment.getId())
                 .enrolledAt(enrollment.getEnrolledAt())

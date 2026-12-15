@@ -1,7 +1,7 @@
 package com.student_management.demo.services;
 
 import com.student_management.demo.DTOs.UserDetails;
-import com.student_management.demo.entities.User;
+import com.student_management.demo.exceptions.UserNotFoundException;
 import com.student_management.demo.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -25,8 +25,8 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public UserDetails findById(Long id) {
-        User user = userRepository.findById(id).orElse(null);
-
-        return UserDetails.of(user);
+        return userRepository.findById(id)
+                .map(UserDetails::of)
+                .orElseThrow(UserNotFoundException::new);
     }
 }
