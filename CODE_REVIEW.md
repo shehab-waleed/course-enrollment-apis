@@ -30,6 +30,4 @@ None.
 
 ## Low
 
-1. **Docker build skips tests** — `-DskipTests`. `Dockerfile:13`.
-2. **Compose app has no healthcheck** — only MySQL checked. `docker-compose.yml:14-35`.
-3. **Repeated token parsing** — validates by parsing multiple times. `services/JwtService.java:69-81`.
+None.

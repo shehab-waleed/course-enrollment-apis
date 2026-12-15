@@ -10,7 +10,7 @@ RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -DskipTests dependency:go-of
 
 COPY src ./src
 
-RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -DskipTests -Dmaven.compiler.proc=full package
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -Dmaven.compiler.proc=full package
 
 FROM eclipse-temurin:27-jre-alpine
 
