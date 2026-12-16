@@ -1,6 +1,7 @@
 package com.student_management.demo.controllers;
 
 import com.student_management.demo.DTOs.LoginRequest;
+import com.student_management.demo.aspects.LogRequestDuration;
 import com.student_management.demo.DTOs.LoginResponse;
 import com.student_management.demo.DTOs.RefreshTokenRequest;
 import com.student_management.demo.DTOs.RegisterUserRequest;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
 
+@LogRequestDuration
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor

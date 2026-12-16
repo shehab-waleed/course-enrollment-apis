@@ -1,6 +1,7 @@
 package com.student_management.demo.controllers;
 
 import com.student_management.demo.DTOs.EnrollmentDetails;
+import com.student_management.demo.aspects.LogRequestDuration;
 import com.student_management.demo.entities.UserPrincipal;
 import com.student_management.demo.services.EnrollmentService;
 import lombok.RequiredArgsConstructor;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 
+@LogRequestDuration
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor

@@ -12,7 +12,7 @@ import java.util.logging.Logger;
 @Aspect
 @Slf4j
 public class RequestDurationLoggerAspect {
-    @Around("execution(* com.student_management.demo.controllers.*.*(..))")
+    @Around("@annotation(com.student_management.demo.aspects.LogRequestDuration) || @within(com.student_management.demo.aspects.LogRequestDuration)")
     public Object log(ProceedingJoinPoint pjp) throws Throwable
     {
         Long startTime = System.currentTimeMillis();

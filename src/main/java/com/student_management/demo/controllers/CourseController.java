@@ -1,6 +1,7 @@
 package com.student_management.demo.controllers;
 
 import com.student_management.demo.DTOs.*;
+import com.student_management.demo.aspects.LogRequestDuration;
 import com.student_management.demo.services.CourseService;
 import com.student_management.demo.services.EnrollmentService;
 import jakarta.validation.Valid;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 
+@LogRequestDuration
 @RestController
 @RequestMapping("/api/courses")
 @RequiredArgsConstructor
